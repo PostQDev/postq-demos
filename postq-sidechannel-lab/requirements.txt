@@ -1,0 +1,8 @@
+flask>=3.0,<4.0
+gunicorn>=21.2
+requests>=2.31
+
+# Optional: uncomment to publish a REAL ML-KEM-768 public key from /public-key.
+# The demo never depends on this; the timing behaviour is identical either way,
+# and liboqs can be finicky to build, so it is intentionally left disabled.
+# oqs>=0.10.0

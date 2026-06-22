@@ -1,0 +1,13 @@
+attack.py
+deploy_azure.sh
+cleanup_azure.sh
+README.md
+.gitignore
+.dockerignore
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.git/
+.DS_Store
