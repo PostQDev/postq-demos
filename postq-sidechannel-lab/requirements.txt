@@ -1,6 +1,6 @@
 flask>=3.0,<4.0
 gunicorn>=21.2
-requests>=2.31
+requests>=2.34.2
 
 # Optional: uncomment to publish a REAL ML-KEM-768 public key from /public-key.
 # The demo never depends on this; the timing behaviour is identical either way,
