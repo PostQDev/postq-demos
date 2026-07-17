@@ -1,5 +1,5 @@
 flask>=3.0,<4.0
-gunicorn>=21.2
+gunicorn>=26.0.0
 requests>=2.31
 
 # Optional: uncomment to publish a REAL ML-KEM-768 public key from /public-key.
