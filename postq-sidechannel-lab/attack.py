@@ -62,6 +62,11 @@ CHANNELS = {
 # prefix (the "valid-prefix" tell, i.e. it reached the simulated MAC stage).
 ERROR_VALID_CODE = 422
 
+# TIME channel: how many times larger than the candidate-noise spread the winner
+# must be to count as a real signal. Rejects network jitter on hardened/remote
+# endpoints without a hand-tuned absolute threshold.
+NOISE_MARGIN = 3.0
+
 # A fixed dummy ciphertext. Its decode cost is constant across candidates, so it
 # does not affect the per-candidate timing comparison.
 DUMMY_CIPHERTEXT_B64 = base64.b64encode(b"postq-sidechannel-lab/demo-ciphertext").decode()
@@ -118,20 +123,23 @@ def recover_key(
         # ~0 when nothing truly leads. That is what makes recovery stop cleanly
         # at the end of the secret and recover nothing from the hardened endpoint.
         ordered = sorted(medians.values())
+        p50 = ordered[len(ordered) // 2]
         p90 = ordered[int(0.9 * (len(ordered) - 1))]
         delta = best_median - p90
 
-        # Adaptive acceptance bar. The first character must clear an absolute
-        # floor — this is the gate that rejects the hardened / no-signal case.
-        # After that we require half of the typical per-character signal seen so
-        # far (median of accepted deltas, robust to one noisy position). The
-        # floor is deliberately NOT reapplied to later positions, so a real but
-        # slightly noisy character is still accepted while end-of-secret noise
-        # (which collapses well below half the signal) stops recovery.
+        # Noise scale = spread of the non-winning pack (p90 - p50). On a real
+        # leak the single winner towers far above this spread; on a hardened or
+        # exhausted endpoint the "winner" is just the noisiest candidate, so its
+        # delta is the SAME scale as the spread. Requiring the winner to beat a
+        # multiple of the noise rejects network jitter (e.g. a remote hardened
+        # endpoint whose latencies swing tens of ms) without needing a hand-tuned
+        # absolute threshold — this is what stops phantom characters over the
+        # internet. The absolute floor only guards the (rare) zero-noise case.
+        noise_bar = NOISE_MARGIN * max(0.0, p90 - p50)
         if not accepted_deltas:
-            required = threshold_s
+            required = max(threshold_s, noise_bar)
         else:
-            required = 0.5 * statistics.median(accepted_deltas)
+            required = max(0.5 * statistics.median(accepted_deltas), noise_bar)
 
         if delta < required:
             # No single candidate stood out. Either we reached the end of the
